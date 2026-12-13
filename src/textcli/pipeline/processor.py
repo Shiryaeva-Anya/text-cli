@@ -52,18 +52,12 @@ class TextProcessor:
                 transformer.__class__.__name__,
             )
 
-            logger.info(
+            logger.debug(
                 "Применён этап %s: %s; размер результата: %s символов",
                 index,
                 function_name,
                 len(text),
             )
-
-            if verbose:
-                print(
-                    f"Этап {index}: {function_name}; "
-                    f"размер: {len(text)} символов"
-                )
 
         return text
 

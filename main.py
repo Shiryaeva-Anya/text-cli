@@ -7,6 +7,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from textcli import TextAnalyzer, __version__
+from textcli.logger import setup_logging
 from textcli.decorators.tools import log_calls
 from textcli.factories import (
     create_prefix_adder,
@@ -29,31 +30,6 @@ class InputFormatError(Exception):
 
 class OutputWriteError(Exception):
     """Ошибка записи выходного файла."""
-
-def configure_logging() -> None:
-    """Настраивает запись сообщений приложения в файл журнала."""
-
-    LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
-
-    for handler in logger.handlers[:]:
-        logger.removeHandler(handler)
-        handler.close()
-
-    logger.setLevel(logging.INFO)
-
-    file_handler = logging.FileHandler(
-        LOG_PATH,
-        mode="a",
-        encoding="utf-8",
-    )
-
-    formatter = logging.Formatter(
-        "[%(asctime)s] [%(levelname)s] %(message)s",
-        datefmt="%Y-%m-%d %H:%M:%S",
-    )
-
-    file_handler.setFormatter(formatter)
-    logger.addHandler(file_handler)
 
 def load_data(path: Path) -> str:
     """Читает текстовый файл в кодировке UTF-8."""
@@ -102,11 +78,15 @@ def print_analysis(data: str) -> None:
     analyzer = TextAnalyzer(data)
     stats = analyzer.statistics()
 
-    print("Анализ текста:")
-    print(f"Количество символов: {stats['characters']}")
-    print(f"Количество слов: {stats['words']}")
-    print(f"Количество строк: {stats['lines']}")
-    print(f"Количество уникальных слов: {stats['unique_words']}")
+    logger.debug("Начало подробного анализа текста")
+
+    logger.info("Анализ текста:")
+    logger.info("Количество символов: %s", stats["characters"])
+    logger.info("Количество слов: %s", stats["words"])
+    logger.info("Количество строк: %s", stats["lines"])
+    logger.info("Количество уникальных слов: %s", stats["unique_words"])
+
+    logger.debug("Подробный анализ завершён")
 
 @log_calls
 def print_stats(data: str) -> None:
@@ -115,10 +95,10 @@ def print_stats(data: str) -> None:
     analyzer = TextAnalyzer(data)
     stats = analyzer.statistics()
 
-    print("Статистика:")
-    print(f"Символы: {stats['characters']}")
-    print(f"Слова: {stats['words']}")
-    print(f"Строки: {stats['lines']}")
+    logger.info("Статистика:")
+    logger.info("Символы: %s", stats["characters"])
+    logger.info("Слова: %s", stats["words"])
+    logger.info("Строки: %s", stats["lines"])
 
 def build_parser() -> argparse.ArgumentParser:
     """Создаёт парсер аргументов командной строки."""
@@ -199,12 +179,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
-        configure_logging()
+        setup_logging(LOG_PATH, verbose=args.verbose)
 
     except (PermissionError, OSError) as error:
-        print(
-            f"Не удалось создать журнал приложения: {error}",
-            file=sys.stderr,
+        logger.error(
+            "Не удалось создать журнал приложения: %s",
+            error,
         )
         return 2
 
@@ -215,24 +195,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     logger.info("Выходной файл: %s", args.output)
 
     if args.min_length is not None and args.min_length < 0:
-        print(
-            "Ошибка: минимальная длина слова не может быть отрицательной.",
-            file=sys.stderr,
+        logger.error(
+            "Ошибка: минимальная длина слова не может быть отрицательной."
         )
-        logger.error("Указана отрицательная минимальная длина")
         return 1
 
     try:
         data = load_data(args.input)
 
     except InputReadError as error:
-        print(f"Ошибка чтения: {error}", file=sys.stderr)
-        logger.error("%s", error)
+        logger.error("Ошибка чтения: %s", error)
         return 1
 
     except InputFormatError as error:
-        print(f"Ошибка формата: {error}", file=sys.stderr)
-        logger.error("%s", error)
+        logger.error("Ошибка формата: %s", error)
         return 3
 
     logger.info(
@@ -241,9 +217,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         len(data),
     )
 
+    logger.debug("Размер входного текста: %s символов", len(data))
+
     if not data:
-        print("Предупреждение: входной файл пуст.")
-        logger.warning("Входной файл пуст")
+        logger.warning("Предупреждение: входной файл пуст.")
 
     if args.mode == "analyze":
         print_analysis(data)
@@ -278,6 +255,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "Фильтры не заданы: текст не будет изменён"
             )
 
+        logger.debug(
+            "Список трансформеров: %s",
+            [
+                getattr(transformer, "__name__", type(transformer).__name__)
+                for transformer in transformers
+            ],
+        )
+
         processor = TextProcessor(transformers)
 
         logger.info(
@@ -293,8 +278,9 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         logger.info("Обработка текста успешно завершена")
 
+        logger.debug("Размер результата: %s символов", len(result))
+
     except (TypeError, ValueError) as error:
-        print(f"Ошибка обработки: {error}", file=sys.stderr)
         logger.error("Ошибка обработки: %s", error)
         return 1
 
@@ -302,11 +288,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         save_data(args.output, result)
 
     except OutputWriteError as error:
-        print(f"Ошибка записи: {error}", file=sys.stderr)
-        logger.error("%s", error)
+        logger.error("Ошибка записи: %s", error)
         return 2
-
-    print(f"Результат сохранён в файл: {args.output}")
 
     logger.info("Результат сохранён: %s", args.output)
     logger.info("Работа приложения завершена успешно")
