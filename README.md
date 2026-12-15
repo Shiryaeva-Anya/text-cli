@@ -274,44 +274,23 @@ data/output.txt
 
 ## 12. Тестирование
 
-Для запуска автоматических тестов используется команда:
+Для автоматического тестирования проекта используется библиотека `pytest`.
 
-```bash
-python -m unittest discover tests -v
+Для запуска всех тестов выполните команду:
+
+```powershell
+python -m pytest tests/ -v
 ```
 
-В проекте реализовано 14 автоматических тестов, охватывающих:
-
-- фабрики преобразований;
-- декораторы;
-- анализаторы текста;
-- конвейер обработки.
-
-**Результат тестирования:** все 14 тестов успешно пройдены.
-
-Фактический вывод команды:
-
-```text
-test_analyzer_creation (test_analyzers.TestAnalyzer.test_analyzer_creation) ... ok
-test_analyzer_statistics (test_analyzers.TestAnalyzer.test_analyzer_statistics) ... ok
-test_count_calls (test_decorators.TestDecorators.test_count_calls) ... ok
-test_log_calls (test_decorators.TestDecorators.test_log_calls) ... ok
-test_pipeline (test_factories.TestFactories.test_pipeline) ... ok
-test_pipeline_invalid_function (test_factories.TestFactories.test_pipeline_invalid_function) ... ok
-test_prefix_adder (test_factories.TestFactories.test_prefix_adder) ... ok
-test_prefix_adder_multiple_lines (test_factories.TestFactories.test_prefix_adder_multiple_lines) ... ok
-test_replacer (test_factories.TestFactories.test_replacer) ... ok
-test_replacer_invalid_input (test_factories.TestFactories.test_replacer_invalid_input) ... ok
-test_word_filter (test_factories.TestFactories.test_word_filter) ... ok
-test_word_filter_invalid_length (test_factories.TestFactories.test_word_filter_invalid_length) ... ok
-test_empty_pipeline (test_pipeline.TestPipeline.test_empty_pipeline) ... ok
-test_pipeline_with_transformer (test_pipeline.TestPipeline.test_pipeline_with_transformer) ... ok
-
-----------------------------------------------------------------------
-Ran 14 tests in 0.004s
-
-OK
-```
+В проекте реализовано 52 автоматических теста, охватывающих следующие компоненты:
+- test_factories.py — проверка фабрик преобразования текста;
+- test_decorators.py — проверка декораторов логирования, подсчёта вызовов и повторных попыток;
+- test_analyzers.py — проверка анализатора текста;
+- test_pipeline.py — проверка конвейера обработки;
+- test_edge_cases.py — проверка граничных и ошибочных ситуаций.
+- 
+В тестах используются фикстуры `pytest.fixture`, параметризация `pytest.mark.parametrize` и проверка исключений с помощью `pytest.raises`.
+Результат тестирования: все 52 теста успешно пройдены.
 
 ## 13. Проверка негативных сценариев
 
@@ -566,3 +545,37 @@ git log --graph --oneline --all
 Работоспособность приложения проверена с помощью автоматических тестов и негативных сценариев. Для контроля работы программы реализовано логирование, рассмотрены способы отладки и проведено профилирование производительности с помощью `timeit` и `cProfile`.
 
 История разработки оформлена с использованием Conventional Commits.
+
+## 22. Тестирование
+
+Для запуска автоматических тестов выполните:
+
+```powershell
+python -m pytest test/ -v
+```
+
+## 23. Покрытие кода
+
+Для проверки покрытия исходного кода используется библиотека `coverage`.
+
+Запуск тестов с измерением покрытия:
+
+```powershell
+python -m coverage run -m pytest tests/ -v
+```
+Просмотр текстового отчёта:
+
+```powershell
+python -m coverage report
+```
+
+Создание подробного HTML-отчёта:
+
+```powershell
+python -m coverage html
+```
+
+**Результат проверки: покрытие кода составляет 96%.
+
+Требуемый уровень покрытия - не менее 70%. (Условие выполнено)
+Подробный HTML-отчёт сохраняется в папке `htmlcov`, файл для просмотра - `htmlcov/index.html`.
