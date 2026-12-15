@@ -1,7 +1,6 @@
 """Вспомогательные декораторы для функций приложения."""
 
 import logging
-from functools import wraps
 import time
 from functools import wraps
 from typing import Callable, ParamSpec, TypeVar
