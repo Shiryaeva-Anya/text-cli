@@ -7,3 +7,6 @@ data/app.log
 *.prof
 *.out
 profile_*.txt
+.coverage
+.coverage.*
+htmlcov/
