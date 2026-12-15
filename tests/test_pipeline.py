@@ -1,18 +1,43 @@
-import unittest
+"""Тесты последовательного конвейера обработки текста."""
 
 from textcli.pipeline import TextProcessor
 
-class TestPipeline(unittest.TestCase):
+def test_pipeline_processes_text():
+    """Проверяет обработку текста одной функцией."""
+    processor = TextProcessor()
+    processor.add(str.upper)
 
-    def test_empty_pipeline(self):
-        processor = TextProcessor()
-        self.assertEqual(processor.process("Привет"), "Привет")
+    assert processor.process("привет") == "ПРИВЕТ"
 
-    def test_pipeline_with_transformer(self):
-        processor = TextProcessor()
-        processor.add(lambda text: text.upper())
+def test_pipeline_applies_transformers_in_order():
+    """Проверяет последовательное применение преобразований."""
+    processor = TextProcessor([
+        lambda text: text + " мир",
+        str.upper,
+    ])
 
-        self.assertEqual(processor.process("привет"), "ПРИВЕТ")
+    assert processor.process("привет") == "ПРИВЕТ МИР"
 
-if __name__ == "__main__":
-    unittest.main()
+def test_pipeline_length():
+    """Проверяет количество функций в конвейере."""
+    processor = TextProcessor([
+        str.upper,
+        str.lower,
+    ])
+
+    assert len(processor) == 2
+
+def test_pipeline_iteration():
+    """Проверяет возможность перебора функций конвейера."""
+    first = str.upper
+    second = str.lower
+    processor = TextProcessor([first, second])
+
+    assert list(processor) == [first, second]
+
+def test_pipeline_add_increases_length():
+    """Проверяет увеличение длины после добавления функции."""
+    processor = TextProcessor()
+    processor.add(str.upper)
+
+    assert len(processor) == 1
