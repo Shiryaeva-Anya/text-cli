@@ -41,7 +41,10 @@ class TextAnalyzer:
         if not isinstance(result, str):
             raise TypeError("Результат преобразования должен быть строкой.")
 
-        self._history.append(self._data)
+        transformer_name = getattr(
+            transformer, "__name__", transformer.__class__.__name__
+        )
+        self._history.append(transformer_name)
         self._data = result
 
         return self._data
@@ -62,7 +65,7 @@ class TextAnalyzer:
         return f"TextAnalyzer('{preview}')"
 
     def history(self) -> list[str]:
-        """Возвращает копию истории предыдущих состояний текста."""
+        """Возвращает названия применённых преобразований."""
 
         return self._history.copy()
 
