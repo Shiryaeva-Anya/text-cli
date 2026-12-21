@@ -1,6 +1,7 @@
 """Вспомогательные декораторы для функций приложения."""
 
 import logging
+from functools import wraps
 import time
 from functools import wraps
 from typing import Callable, ParamSpec, TypeVar
@@ -14,12 +15,11 @@ def log_calls(
     function: Callable[P, R]
 ) -> Callable[P, R]:
     """Записывает информацию о вызове функции в журнал."""
-
-    function
+    @wraps(function)
     def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
         """Выполняет функцию и записывает её имя в журнал."""
 
-        logger.info("Вызвана функция: %s", function.__name__)
+        logger.debug("Вызвана функция: %s", function.__name__)
         return function(*args, **kwargs)
 
     return wrapper
@@ -29,7 +29,7 @@ def count_calls(
 ) -> Callable[P, R]:
     """Подсчитывает количество вызовов декорированной функции."""
 
-    function
+    @wraps(function)
     def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
         """Увеличивает счётчик и вызывает исходную функцию."""
 
@@ -62,7 +62,7 @@ def retry(
     ) -> Callable[P, R]:
         """Оборачивает функцию механизмом повторных попыток."""
 
-        function
+        @wraps(function)
         def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
             """Повторяет вызов функции при возникновении исключения."""
 
